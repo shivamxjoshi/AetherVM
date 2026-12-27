@@ -15,6 +15,7 @@ from runtime.causal_engine import CausalEngine
 from runtime.memory_manager import MemoryManager
 
 LOGGER = logging.getLogger(__name__)
+MCP_REQUEST_TIMEOUT_SECONDS = 60
 
 
 @dataclass(frozen=True)
@@ -122,7 +123,10 @@ class HeartbeatAgent:
                 headers=headers,
                 method="POST",
             )
-            with urllib.request.urlopen(request, timeout=10) as response:
+            with urllib.request.urlopen(
+                request,
+                timeout=MCP_REQUEST_TIMEOUT_SECONDS,
+            ) as response:
                 return response.read().decode("utf-8"), response.headers
 
         initialize_body, initialize_headers = post(
