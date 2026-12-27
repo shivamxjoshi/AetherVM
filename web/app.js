@@ -24,6 +24,8 @@
     graph: $("#causal-canvas"),
     graphEmpty: $("#graph-empty"),
     graphCount: $("#graph-count"),
+    graphModelIndex: $("#graph-model-index"),
+    graphModelList: $("#graph-model-list"),
     detail: $("#model-detail"),
     accuracyChart: $("#accuracy-chart"),
     accuracyValue: $("#accuracy-value"),
@@ -34,6 +36,7 @@
     evictions: $("#eviction-count"),
     prune: $("#prune-button"),
     footerStorage: $("#footer-storage"),
+    topicSubmit: $("#topic-form button[type='submit']"),
   };
 
   const browser = {
@@ -57,6 +60,7 @@
     dragIndex: -1,
     dragPoint: null,
     serverState: null,
+    cloudState: null,
   };
 
   const DB_NAME = "aethervm-memory";
@@ -243,6 +247,19 @@
     }
   }
 
+  async function loadCloudTelemetry() {
+    const response = await fetch(`./live_state.json?ts=${Date.now()}`, {
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Cloud telemetry returned ${response.status}`);
+    const state = await response.json();
+    if (!Number.isInteger(state.cycle_count) || !state.last_heartbeat_at) {
+      throw new Error("Cloud telemetry has an invalid state document");
+    }
+    browser.cloudState = state;
+    return state;
+  }
+
   async function wikiSummary(topic) {
     const cached = await cacheGet(`wiki:${topic.toLowerCase()}`);
     if (cached) return cached;
@@ -361,6 +378,7 @@
   }
 
   async function toggleHeartbeat() {
+    if (browser.mode === "cloud") return;
     if (browser.mode === "server") {
       try {
         browser.serverState = await localApi("heartbeat/toggle", {
@@ -385,6 +403,10 @@
 
   async function submitTopic(event) {
     event.preventDefault();
+    if (browser.mode === "cloud") {
+      showDiagnostic("Inject topics through the GitHub Actions workflow input.");
+      return;
+    }
     const topic = els.topicInput.value.trim();
     if (!topic) return;
     try {
@@ -425,6 +447,9 @@
   function renderServer() {
     const state = browser.serverState;
     if (!state) return;
+    els.toggle.disabled = false;
+    els.topicInput.disabled = false;
+    els.topicSubmit.disabled = false;
     browser.enabled = state.heartbeat_enabled;
     browser.history = (state.recent_cycles || (state.last_cycle ? [state.last_cycle] : []))
       .map((cycle) => ({ ...cycle, timestamp: cycle.timestamp * 1000 }));
@@ -433,7 +458,7 @@
     browser.thresholds = state.thresholds || browser.thresholds;
     browser.lastDelta = state.last_delta || {};
     browser.evictions = state.memory?.evictions || 0;
-    els.status.textContent = state.status || "ONLINE / AUTONOMOUS";
+    els.status.textContent = `LOCAL ORGANISM: LIVE (Cycle #${browser.cycleCount})`;
     els.mode.textContent = "LOCAL RUNTIME";
     els.mcpLabel.textContent = state.mcp_connected ? "MCP CONNECTED" : "MCP SIMULATED";
     $(".mcp-indicator").classList.toggle("connected", state.mcp_connected);
@@ -446,7 +471,10 @@
   }
 
   function renderBrowser() {
-    els.status.textContent = "ONLINE / AUTONOMOUS";
+    els.toggle.disabled = false;
+    els.topicInput.disabled = false;
+    els.topicSubmit.disabled = false;
+    els.status.textContent = "LOCAL ORGANISM: SIMULATED";
     els.mode.textContent = "BROWSER CORE";
     els.mcpLabel.textContent = "MCP SIMULATED";
     $(".mcp-indicator").classList.remove("connected");
@@ -459,6 +487,36 @@
       })
       .catch((error) => showDiagnostic(`Memory status unavailable: ${error.message}`));
     paintToggle(browser.enabled);
+  }
+
+  function renderCloud() {
+    const state = browser.cloudState;
+    if (!state) return;
+    browser.mode = "cloud";
+    browser.cycleCount = state.cycle_count;
+    browser.graph = state.causal_graph?.models || state.causal_models || [];
+    browser.history = state.recent_cycles || [];
+    browser.cycles = (state.self_tuned_metrics?.recent_accuracy || []).map((accuracy) => ({ accuracy }));
+    browser.thresholds = state.thresholds || browser.thresholds;
+    browser.lastDelta = state.self_tuned_metrics?.last_delta || {};
+    browser.evictions = state.memory?.evictions || 0;
+    els.status.textContent = `CLOUD ORGANISM: LIVE (Cycle #${state.cycle_count})`;
+    els.mode.textContent = "CLOUD TELEMETRY";
+    els.mcpLabel.textContent = state.mcp_connected ? "EPISTEMEMCP TRACE" : "MCP FALLBACK";
+    $(".mcp-indicator").classList.toggle("connected", state.mcp_connected);
+    els.toggle.disabled = true;
+    els.toggle.title = "Cloud cycles run through the scheduled GitHub Actions workflow.";
+    els.topicInput.disabled = true;
+    els.topicInput.placeholder = "Inject a topic through workflow_dispatch";
+    els.topicSubmit.disabled = true;
+    paintMeters(state.memory || {});
+    paintThoughts(browser.history);
+    paintGraph(browser.graph);
+    paintMetrics(state.memory || {});
+    els.cycleTime.textContent = state.last_heartbeat_at;
+    els.cycleMode.textContent = `CLOUD HEARTBEAT · CYCLE #${state.cycle_count}`;
+    els.footerStorage.textContent = "LIVE CLOUD TELEMETRY · PUBLIC STATE";
+    els.footerStorage.classList.remove("diagnostic");
   }
 
   function paintToggle(enabled) {
@@ -492,7 +550,8 @@
       return;
     }
     els.stream.innerHTML = "";
-    items.slice(0, 12).forEach((item, index) => {
+    const visibleItems = browser.mode === "cloud" ? items : items.slice(0, 12);
+    visibleItems.forEach((item, index) => {
       const thought = document.createElement("article");
       thought.className = "thought-item";
       const model = item.model || {};
@@ -503,6 +562,20 @@
       thought.querySelector("p").textContent = item.answer || model.mechanism || "Causal model recorded.";
       thought.querySelector(".thought-tags span:first-child").textContent = `${Math.round(accuracy * 100)}% CONF`;
       thought.querySelector(".thought-tags span:last-child").textContent = item.mode || model.source || "SIMULATION";
+      const trace = item.reasoning_trace || item.trace;
+      if (Array.isArray(trace) && trace.length) {
+        const details = document.createElement("details");
+        details.className = "reasoning-trace";
+        const summary = document.createElement("summary");
+        summary.textContent = `INSPECT REASONING TRACE · ${trace.length} STEPS`;
+        const content = document.createElement("pre");
+        content.textContent = trace.map((step) => {
+          const label = step.step || "Reasoning";
+          return `${label}\n${JSON.stringify(step, null, 2)}`;
+        }).join("\n\n");
+        details.append(summary, content);
+        thought.append(details);
+      }
       els.stream.append(thought);
     });
     const last = items[0];
@@ -542,7 +615,23 @@
   function paintGraph(models) {
     els.graphEmpty.style.display = models.length ? "none" : "flex";
     els.graphCount.textContent = `${models.length} MODEL${models.length === 1 ? "" : "S"}`;
+    els.graphModelIndex.style.display = models.length ? "block" : "none";
+    els.graphModelIndex.querySelector("summary").textContent = `ALL CAUSAL MODELS · ${models.length}`;
+    els.graphModelList.replaceChildren();
+    models.forEach((model) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${model.cause} → ${model.mechanism} → ${model.effect}`;
+      button.addEventListener("click", () => showGraphModelDetail(model));
+      els.graphModelList.append(button);
+    });
     drawGraph();
+  }
+
+  function showGraphModelDetail(model) {
+    els.detail.innerHTML = '<span class="detail-label">MODEL INSPECTOR · FULL CAUSAL CHAIN</span><span class="detail-text"></span><span class="detail-source"></span>';
+    els.detail.querySelector(".detail-text").textContent = `${model.cause} → ${model.mechanism} → ${model.effect}`;
+    els.detail.querySelector(".detail-source").textContent = `${model.source || "unknown source"} · ${Math.round(Number(model.confidence || 0) * 100)}% confidence`;
   }
 
   function drawGraph() {
@@ -750,6 +839,13 @@
       showDiagnostic(`IndexedDB unavailable; session cache active: ${error.message}`);
     }
     await loadL3();
+    let cloudAvailable = false;
+    try {
+      await loadCloudTelemetry();
+      cloudAvailable = true;
+    } catch {
+      cloudAvailable = false;
+    }
     if (await probeLocalRuntime()) {
       try {
         await refreshServer();
@@ -761,6 +857,16 @@
         browser.mode = "browser";
         renderBrowser();
       }
+    } else if (cloudAvailable) {
+      renderCloud();
+      setInterval(async () => {
+        try {
+          await loadCloudTelemetry();
+          if (browser.mode === "cloud") renderCloud();
+        } catch (error) {
+          showDiagnostic(`Cloud telemetry refresh failed: ${error.message}`);
+        }
+      }, 60000);
     } else {
       renderBrowser();
       if (browser.enabled) {

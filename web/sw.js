@@ -46,6 +46,27 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+  if (url.pathname.endsWith("/live_state.json")) {
+    const stateUrl = new URL("./live_state.json", self.registration.scope);
+    event.respondWith(
+      fetch(request, { cache: "no-store" })
+        .then(async (response) => {
+          if (response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(stateUrl, response.clone());
+          }
+          return response;
+        })
+        .catch(async () =>
+          (await caches.match(stateUrl)) ||
+          new Response(JSON.stringify({ error: "Cloud state is unavailable" }), {
+            status: 503,
+            headers: { "Content-Type": "application/json" },
+          }),
+        ),
+    );
+    return;
+  }
   event.respondWith(
     caches.match(request).then(
       (cached) =>

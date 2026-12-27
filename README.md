@@ -47,6 +47,14 @@ The hosted demo runs browser-native mode; the Python server is not required.
 Install once while online to cache the app shell for offline use. Browser
 storage is isolated to that browser/profile and device.
 
+The `Autonomous AetherVM evolution` workflow runs every four hours and can also
+be started manually with an optional `inject_topic`. It checks out the four
+ecosystem repositories, runs one bounded EpistemeMCP investigation, and commits
+the latest 50-cycle history, adaptive strategy state, and `web/live_state.json`.
+The hosted PWA reads that state as cloud telemetry and exposes each recorded
+EpistemeMCP reasoning trace. Cloud telemetry is read-only; use the workflow
+dispatch input to inject a cloud topic.
+
 ### Local runtime connected to EpistemeMCP
 
 Python 3.10+ is required.
@@ -83,6 +91,9 @@ pytest
 - **Heartbeat:** chooses the queued topic with highest uncertainty, calls
   `investigate_and_learn`, updates memory and graph, then records an improvement
   delta. The loop can be paused/resumed from the UI.
+- **Cloud evolution:** `python runtime/evolve_once.py` runs one durable cycle.
+  `--dry-run` uses temporary state and never changes the repository. Cloud
+  history, cache summaries, and strategy cycles are bounded to 50 entries.
 
 The browser runtime uses an in-memory L1, IndexedDB L2, and localStorage L3.
 Network lookups target Wikipedia's public REST summary endpoint and degrade to a

@@ -1,0 +1,130 @@
+name: Autonomous AetherVM evolution
+
+on:
+  schedule:
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      inject_topic:
+        description: Optional topic to investigate during this cycle
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: autonomous-evolution-main
+  cancel-in-progress: false
+
+jobs:
+  evolve:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout AetherVM
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Record checked-out AetherVM revision
+        run: echo "AETHER_REPO_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install AetherVM dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Verify AetherVM
+        run: |
+          ruff check .
+          pytest
+
+      - name: Checkout ecosystem repositories
+        uses: actions/checkout@v5
+        with:
+          repository: shivamxjoshi/AutoTune-WebLLM
+          ref: main
+          path: repos/AutoTune-WebLLM
+      - uses: actions/checkout@v5
+        with:
+          repository: shivamxjoshi/EpistemeOS
+          ref: main
+          path: repos/EpistemeOS
+      - uses: actions/checkout@v5
+        with:
+          repository: shivamxjoshi/Superpose
+          ref: main
+          path: repos/Superpose
+      - uses: actions/checkout@v5
+        with:
+          repository: shivamxjoshi/EpistemeMCP
+          ref: main
+          path: repos/EpistemeMCP
+
+      - name: Install EpistemeMCP dependencies
+        run: python -m pip install -r repos/EpistemeMCP/requirements.txt
+
+      - name: Boot EpistemeMCP over Streamable HTTP
+        run: |
+          nohup python repos/EpistemeMCP/server.py \
+            --transport streamable-http \
+            --host 127.0.0.1 \
+            --port 8000 \
+            > "$RUNNER_TEMP/epistememcp.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/epistememcp.pid"
+
+      - name: Wait for EpistemeMCP
+        run: |
+          for attempt in $(seq 1 30); do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --max-time 2 http://127.0.0.1:8000/mcp || true)"
+            if [ "$status" = "200" ] || [ "$status" = "400" ] || [ "$status" = "405" ]; then
+              echo "EpistemeMCP is listening (HTTP $status)"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/epistememcp.log"
+          echo "EpistemeMCP did not become healthy" >&2
+          exit 1
+
+      - name: Run one cloud evolution cycle
+        env:
+          AETHERVM_MCP_ENDPOINT: http://127.0.0.1:8000/mcp
+          inject_topic: ${{ inputs.inject_topic }}
+        run: python runtime/evolve_once.py
+
+      - name: Commit and push bounded organism state
+        run: |
+          cycle="$(python -c 'import json; print(json.load(open("web/live_state.json", encoding="utf-8"))["cycle_count"])')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/evolution_history.json data/strategies.json web/live_state.json
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(aether): autonomous evolution cycle #${cycle}"
+          git push origin HEAD:main
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload evolved web app
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+
+      - name: Deploy evolved web app
+        id: deployment
+        uses: actions/deploy-pages@v5

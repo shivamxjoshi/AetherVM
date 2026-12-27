@@ -83,6 +83,10 @@
             <canvas id="causal-canvas" aria-label="Interactive causal graph showing cause, mechanism, and effect" role="img"></canvas>
             <div class="graph-empty" id="graph-empty"><span class="graph-orbit">◎</span><strong>No causal models yet</strong><small>Heartbeat findings will appear here as<br>cause → mechanism → effect.</small></div>
           </div>
+          <details class="graph-model-index" id="graph-model-index">
+            <summary>ALL CAUSAL MODELS</summary>
+            <div class="graph-model-list" id="graph-model-list"></div>
+          </details>
           <div class="model-detail" id="model-detail"><span class="detail-label">MODEL INSPECTOR</span><span>Select a graph node to inspect its evidence.</span></div>
           <div class="graph-footer"><span><i class="tiny-dot"></i> Confidence is heuristic, not proof</span><button class="text-button" id="prune-button" type="button">PRUNE MEMORY ↗</button></div>
         </section>

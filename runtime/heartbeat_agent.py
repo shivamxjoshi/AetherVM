@@ -84,6 +84,14 @@ class HeartbeatAgent:
         if "error" in payload:
             raise RuntimeError(f"MCP returned an error: {payload['error']}")
         result = payload.get("result", payload)
+        if isinstance(result, dict) and result.get("isError"):
+            details = [
+                item["text"]
+                for item in result.get("content", [])
+                if isinstance(item, dict) and isinstance(item.get("text"), str)
+            ]
+            message = "; ".join(details) or "unspecified tool error"
+            raise RuntimeError(f"MCP tool returned an error: {message}")
         structured = result.get("structuredContent") if isinstance(result, dict) else None
         if isinstance(structured, dict):
             return structured
@@ -102,27 +110,76 @@ class HeartbeatAgent:
         raise ValueError("MCP response did not contain a structured result")
 
     def _call_mcp(self, topic: str) -> dict[str, Any]:
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+        }
+
+        def post(payload: dict[str, Any]) -> tuple[str, Any]:
+            request = urllib.request.Request(
+                self.mcp_endpoint,
+                data=json.dumps(payload).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.read().decode("utf-8"), response.headers
+
+        initialize_body, initialize_headers = post(
+            {
+                "jsonrpc": "2.0",
+                "id": 0,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-03-26",
+                    "capabilities": {},
+                    "clientInfo": {"name": "AetherVM", "version": "1.0"},
+                },
+            }
+        )
+        session_id = initialize_headers.get("Mcp-Session-Id")
+        protocol_version = "2025-03-26"
+        if initialize_body.strip():
+            initialized = self._decode_mcp_payload(initialize_body)
+            if "error" in initialized:
+                raise RuntimeError(f"MCP initialization failed: {initialized['error']}")
+            negotiated_version = initialized.get("result", {}).get("protocolVersion")
+            if isinstance(negotiated_version, str):
+                protocol_version = negotiated_version
+        if session_id:
+            headers["Mcp-Session-Id"] = session_id
+        headers["MCP-Protocol-Version"] = protocol_version
+        post(
+            {
+                "jsonrpc": "2.0",
+                "method": "notifications/initialized",
+            }
+        )
         request_body = {
             "jsonrpc": "2.0",
             "id": self.cycle_count + 1,
             "method": "tools/call",
             "params": {
                 "name": "investigate_and_learn",
-                "arguments": {"topic": topic},
+                "arguments": {
+                    "query": topic,
+                    "hypotheses": [
+                        f"{topic} is primarily explained by feedback.",
+                        f"{topic} is primarily explained by external conditions.",
+                        f"{topic} results from multiple interacting mechanisms.",
+                    ],
+                },
             },
         }
-        request = urllib.request.Request(
-            self.mcp_endpoint,
-            data=json.dumps(request_body).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=5) as response:
-            body = response.read().decode("utf-8")
-        if body.lstrip().startswith("data:"):
+        body, _ = post(request_body)
+        payload = self._decode_mcp_payload(body)
+        result = self._parse_mcp_result(payload)
+        self.mcp_connected = True
+        return result
+
+    @staticmethod
+    def _decode_mcp_payload(body: str) -> dict[str, Any]:
+        if any(line.startswith("data:") for line in body.splitlines()):
             events = [
                 line[5:].strip()
                 for line in body.splitlines()
@@ -132,9 +189,9 @@ class HeartbeatAgent:
                 raise ValueError("MCP returned an empty event stream")
             body = events[-1]
         payload = json.loads(body)
-        result = self._parse_mcp_result(payload)
-        self.mcp_connected = True
-        return result
+        if not isinstance(payload, dict):
+            raise TypeError("MCP response must be a JSON object")
+        return payload
 
     @staticmethod
     def _standalone_result(topic: str) -> dict[str, Any]:
@@ -176,20 +233,40 @@ class HeartbeatAgent:
         causal = result.get("causal_model", result)
         if not isinstance(causal, dict):
             causal = {}
+        winner = result.get("winner")
+        state = result.get("state")
+        hypotheses = result.get("hypotheses")
+        mechanism = (
+            causal.get("mechanism")
+            or result.get("summary")
+            or (winner if isinstance(winner, str) else None)
+            or (
+                hypotheses[0]
+                if isinstance(hypotheses, list) and hypotheses
+                else None
+            )
+            or "The investigation did not identify a distinguishing mechanism."
+        )
+        effect = (
+            causal.get("effect")
+            or result.get("answer")
+            or (
+                f"Investigation state: {state}."
+                if state
+                else "A candidate explanation was recorded for review."
+            )
+        )
+        confidence = causal.get("confidence", result.get("confidence"))
+        if confidence is None and isinstance(result.get("scores"), dict):
+            confidence = result["scores"].get(winner)
+        if confidence is None:
+            confidence = 0.5
         return {
             "cause": str(causal.get("cause") or f"Investigation requested: {topic}"),
-            "mechanism": str(
-                causal.get("mechanism")
-                or result.get("summary")
-                or "The investigation returned no explicit mechanism."
-            ),
-            "effect": str(
-                causal.get("effect")
-                or result.get("answer")
-                or "A candidate explanation was recorded for review."
-            ),
-            "confidence": float(causal.get("confidence", result.get("confidence", 0.5))),
-            "source": str(result.get("source", "EpistemeMCP")),
+            "mechanism": str(mechanism),
+            "effect": str(effect),
+            "confidence": float(confidence),
+            "source": str(result.get("source", result.get("mode", "EpistemeMCP"))),
         }
 
     def run_cycle(self) -> dict[str, Any]:
@@ -225,6 +302,11 @@ class HeartbeatAgent:
                 "timestamp": time.time(),
                 "mode": "mcp" if self.mcp_connected else "standalone",
                 "answer": result.get("answer", result.get("summary", "")),
+                "reasoning_trace": (
+                    result.get("trace", [])
+                    if isinstance(result.get("trace"), list)
+                    else []
+                ),
             }
             self._history.append(self.last_cycle)
             self._history = self._history[-40:]

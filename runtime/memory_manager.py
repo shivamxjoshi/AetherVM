@@ -208,7 +208,7 @@ class MemoryManager:
                 "threshold_delta": delta,
             }
             self.l3["cycles"].append(cycle)
-            self.l3["cycles"] = self.l3["cycles"][-500:]
+            self.l3["cycles"] = self.l3["cycles"][-50:]
             self.l3["last_delta"] = delta
             self._save_l3()
             return delta
