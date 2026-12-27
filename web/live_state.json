@@ -48,7 +48,7 @@
       {
         "cause": "Investigation requested: How does feedback improve a system?",
         "confidence": 0.5,
-        "created_at": 1798391108.8729165,
+        "created_at": 1798414727.2138317,
         "effect": "Investigation state: SUPERPOSITION_HELD.",
         "mechanism": "How does feedback improve a system? is primarily explained by feedback.",
         "source": "live_5_repo_stack"
@@ -56,7 +56,7 @@
       {
         "cause": "Investigation requested: How does feedback improve a system?",
         "confidence": 0.35,
-        "created_at": 1798391088.4721487,
+        "created_at": 1798414707.6096678,
         "effect": "A provisional model is stored for later refinement.",
         "mechanism": "Standalone mode combines available memory with a provisional heuristic; it does not claim an external source.",
         "source": "standalone_simulation"
@@ -64,7 +64,7 @@
       {
         "cause": "Investigation requested: How does feedback improve a system?",
         "confidence": 0.5,
-        "created_at": 1798391088.4691133,
+        "created_at": 1798414707.608529,
         "effect": "Investigation state: SUPERPOSITION_HELD.",
         "mechanism": "How does feedback improve a system? is primarily explained by feedback.",
         "source": "standalone"
@@ -102,7 +102,7 @@
     {
       "cause": "Investigation requested: How does feedback improve a system?",
       "confidence": 0.5,
-      "created_at": 1798391108.8729165,
+      "created_at": 1798414727.2138317,
       "effect": "Investigation state: SUPERPOSITION_HELD.",
       "mechanism": "How does feedback improve a system? is primarily explained by feedback.",
       "source": "live_5_repo_stack"
@@ -110,7 +110,7 @@
     {
       "cause": "Investigation requested: How does feedback improve a system?",
       "confidence": 0.35,
-      "created_at": 1798391088.4721487,
+      "created_at": 1798414707.6096678,
       "effect": "A provisional model is stored for later refinement.",
       "mechanism": "Standalone mode combines available memory with a provisional heuristic; it does not claim an external source.",
       "source": "standalone_simulation"
@@ -118,24 +118,24 @@
     {
       "cause": "Investigation requested: How does feedback improve a system?",
       "confidence": 0.5,
-      "created_at": 1798391088.4691133,
+      "created_at": 1798414707.608529,
       "effect": "Investigation state: SUPERPOSITION_HELD.",
       "mechanism": "How does feedback improve a system? is primarily explained by feedback.",
       "source": "standalone"
     }
   ],
   "connected_repo_shas": {
-    "AetherVM": "a53f2e63db4ea442c638c0c2d65ed576f954b03e",
+    "AetherVM": "0155026c83805f4fafdde3c9eed47f62f3c7ef40",
     "AutoTune-WebLLM": "55ee7c8fcd73c114f7a0cf3701c6ade6e5e8aa5d",
     "EpistemeMCP": "efee059e6fe54de1429a9e88d462d7b4b3ed0788",
     "EpistemeOS": "b74675382357515d233f4410893a593d110d6e8a",
     "Superpose": "02e3bb66d1c56288553dc5b6ef4dc665897ed1f7"
   },
-  "cycle_count": 4,
+  "cycle_count": 5,
   "last_cycle": {
     "accuracy": 0.5,
     "answer": "",
-    "cycle_number": 4,
+    "cycle_number": 5,
     "evictions": 0,
     "mode": "mcp",
     "model": {
@@ -306,35 +306,35 @@
       "collapse": 0.02,
       "search": -0.02
     },
-    "timestamp": "2026-12-27T17:05:08.877503+00:00",
+    "timestamp": "2026-12-27T23:38:47.215679+00:00",
     "topic": "How does feedback improve a system?",
     "uncertainty": 0.5
   },
-  "last_heartbeat_at": "2026-12-27T17:05:08.877503+00:00",
-  "last_heartbeat_timestamp": 1798391108.877492,
+  "last_heartbeat_at": "2026-12-27T23:38:47.215679+00:00",
+  "last_heartbeat_timestamp": 1798414727.21567,
   "mcp_connected": true,
   "mcp_error": null,
   "memory": {
     "evictions": 0,
-    "l1_items": 4,
+    "l1_items": 5,
     "l1_max_items": 20,
-    "l2_bytes": 72311,
-    "l2_items": 4,
+    "l2_bytes": 77879,
+    "l2_items": 5,
     "l2_max_bytes": 52428800,
-    "l3_cycles": 4
+    "l3_cycles": 5
   },
   "memory_stats": {
     "L1": {
-      "items": 4,
+      "items": 5,
       "max_items": 20
     },
     "L2": {
-      "bytes": 72311,
-      "items": 4,
+      "bytes": 77879,
+      "items": 5,
       "max_bytes": 52428800
     },
     "L3": {
-      "cycles": 4,
+      "cycles": 5,
       "history_limit": 50
     }
   },
@@ -772,9 +772,349 @@
           "step": "Collapse"
         }
       ]
+    },
+    {
+      "cycle": 5,
+      "timestamp": "2026-12-27T23:38:47.215679+00:00",
+      "topic": "How does feedback improve a system?",
+      "trace": [
+        {
+          "hypotheses": [
+            "How does feedback improve a system? is primarily explained by feedback.",
+            "How does feedback improve a system? is primarily explained by external conditions.",
+            "How does feedback improve a system? results from multiple interacting mechanisms."
+          ],
+          "mode": "live_5_repo_stack",
+          "query": "How does feedback improve a system?",
+          "stack": {
+            "autotune_webllm": {
+              "adapter_connected": true,
+              "mode": "live_5_repo_stack",
+              "path": "/home/runner/work/AetherVM/AetherVM/repos/AutoTune-WebLLM",
+              "repository_found": true
+            },
+            "episteme_os": {
+              "adapter_connected": true,
+              "mode": "live_5_repo_stack",
+              "path": "/home/runner/work/AetherVM/AetherVM/repos/EpistemeOS",
+              "repository_found": true
+            },
+            "superpose": {
+              "adapter_connected": true,
+              "mode": "live_5_repo_stack",
+              "path": "/home/runner/work/AetherVM/AetherVM/repos/Superpose",
+              "repository_found": true
+            }
+          },
+          "step": "Observe"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "decisive_question": "What observation would distinguish “How does feedback improve a system? is primarily explained by feedback.” from “How does feedback improve a system? is primarily explained by external conditions.”?",
+            "entropy": 1.584962500721156,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "live_5_repo_stack",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.3333333333333334,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.3333333333333334,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.3333333333333334
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 0,
+          "step": "Reason"
+        },
+        {
+          "count": 3,
+          "iteration": 1,
+          "mode": "live_5_repo_stack",
+          "step": "Gather"
+        },
+        {
+          "checked": 3,
+          "iteration": 1,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "decisive_question": "What observation would distinguish “How does feedback improve a system? is primarily explained by feedback.” from “How does feedback improve a system? is primarily explained by external conditions.”?",
+            "entropy": 1.584962500721156,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "live_5_repo_stack",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.3333333333333334,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.3333333333333334,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.3333333333333334
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 1,
+          "step": "Collapse"
+        },
+        {
+          "count": 3,
+          "iteration": 2,
+          "mode": "live_5_repo_stack",
+          "step": "Gather"
+        },
+        {
+          "checked": 3,
+          "iteration": 2,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "decisive_question": "What observation would distinguish “How does feedback improve a system? is primarily explained by feedback.” from “How does feedback improve a system? is primarily explained by external conditions.”?",
+            "entropy": 1.584962500721156,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "live_5_repo_stack",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.3333333333333334,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.3333333333333334,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.3333333333333334
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 2,
+          "step": "Collapse"
+        },
+        {
+          "count": 3,
+          "iteration": 3,
+          "mode": "live_5_repo_stack",
+          "step": "Gather"
+        },
+        {
+          "checked": 3,
+          "iteration": 3,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "decisive_question": "What observation would distinguish “How does feedback improve a system? is primarily explained by feedback.” from “How does feedback improve a system? is primarily explained by external conditions.”?",
+            "entropy": 1.584962500721156,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "live_5_repo_stack",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.3333333333333334,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.3333333333333334,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.3333333333333334
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 3,
+          "step": "Collapse"
+        }
+      ]
     }
   ],
   "recent_cycles": [
+    {
+      "accuracy": 0.5,
+      "answer": "",
+      "cycle_number": 5,
+      "evictions": 0,
+      "mode": "mcp",
+      "model": {
+        "cause": "Investigation requested: How does feedback improve a system?",
+        "confidence": 0.5,
+        "effect": "Investigation state: SUPERPOSITION_HELD.",
+        "mechanism": "How does feedback improve a system? is primarily explained by feedback.",
+        "source": "live_5_repo_stack"
+      },
+      "reasoning_trace": [
+        {
+          "hypotheses": [
+            "How does feedback improve a system? is primarily explained by feedback.",
+            "How does feedback improve a system? is primarily explained by external conditions.",
+            "How does feedback improve a system? results from multiple interacting mechanisms."
+          ],
+          "mode": "live_5_repo_stack",
+          "query": "How does feedback improve a system?",
+          "stack": {
+            "autotune_webllm": {
+              "adapter_connected": true,
+              "mode": "live_5_repo_stack",
+              "path": "/home/runner/work/AetherVM/AetherVM/repos/AutoTune-WebLLM",
+              "repository_found": true
+            },
+            "episteme_os": {
+              "adapter_connected": true,
+              "mode": "live_5_repo_stack",
+              "path": "/home/runner/work/AetherVM/AetherVM/repos/EpistemeOS",
+              "repository_found": true
+            },
+            "superpose": {
+              "adapter_connected": true,
+              "mode": "live_5_repo_stack",
+              "path": "/home/runner/work/AetherVM/AetherVM/repos/Superpose",
+              "repository_found": true
+            }
+          },
+          "step": "Observe"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "decisive_question": "What observation would distinguish “How does feedback improve a system? is primarily explained by feedback.” from “How does feedback improve a system? is primarily explained by external conditions.”?",
+            "entropy": 1.584962500721156,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "live_5_repo_stack",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.3333333333333334,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.3333333333333334,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.3333333333333334
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 0,
+          "step": "Reason"
+        },
+        {
+          "count": 3,
+          "iteration": 1,
+          "mode": "live_5_repo_stack",
+          "step": "Gather"
+        },
+        {
+          "checked": 3,
+          "iteration": 1,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "decisive_question": "What observation would distinguish “How does feedback improve a system? is primarily explained by feedback.” from “How does feedback improve a system? is primarily explained by external conditions.”?",
+            "entropy": 1.584962500721156,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "live_5_repo_stack",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.3333333333333334,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.3333333333333334,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.3333333333333334
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 1,
+          "step": "Collapse"
+        },
+        {
+          "count": 3,
+          "iteration": 2,
+          "mode": "live_5_repo_stack",
+          "step": "Gather"
+        },
+        {
+          "checked": 3,
+          "iteration": 2,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "decisive_question": "What observation would distinguish “How does feedback improve a system? is primarily explained by feedback.” from “How does feedback improve a system? is primarily explained by external conditions.”?",
+            "entropy": 1.584962500721156,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "live_5_repo_stack",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.3333333333333334,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.3333333333333334,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.3333333333333334
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 2,
+          "step": "Collapse"
+        },
+        {
+          "count": 3,
+          "iteration": 3,
+          "mode": "live_5_repo_stack",
+          "step": "Gather"
+        },
+        {
+          "checked": 3,
+          "iteration": 3,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "decisive_question": "What observation would distinguish “How does feedback improve a system? is primarily explained by feedback.” from “How does feedback improve a system? is primarily explained by external conditions.”?",
+            "entropy": 1.584962500721156,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "live_5_repo_stack",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.3333333333333334,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.3333333333333334,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.3333333333333334
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 3,
+          "step": "Collapse"
+        }
+      ],
+      "threshold_delta": {
+        "collapse": 0.02,
+        "search": -0.02
+      },
+      "timestamp": "2026-12-27T23:38:47.215679+00:00",
+      "topic": "How does feedback improve a system?",
+      "uncertainty": 0.5
+    },
     {
       "accuracy": 0.5,
       "answer": "",
@@ -1276,7 +1616,7 @@
   ],
   "schema_version": 1,
   "self_tuned_metrics": {
-    "average_accuracy": 0.4625,
+    "average_accuracy": 0.47000000000000003,
     "last_delta": {
       "collapse": 0.02,
       "search": -0.02
@@ -1285,11 +1625,12 @@
       0.5,
       0.5,
       0.35,
+      0.5,
       0.5
     ],
     "thresholds": {
-      "collapse": 0.8300000000000001,
-      "search": 0.2699999999999999
+      "collapse": 0.8500000000000001,
+      "search": 0.24999999999999992
     }
   },
   "superpose_collapse_history": [
@@ -1388,10 +1729,42 @@
       "step": "Collapse",
       "timestamp": "2026-12-27T17:05:08.877503+00:00",
       "winner": null
+    },
+    {
+      "confidence": null,
+      "cycle": 5,
+      "state": "SUPERPOSITION_HELD",
+      "step": "Reason",
+      "timestamp": "2026-12-27T23:38:47.215679+00:00",
+      "winner": null
+    },
+    {
+      "confidence": null,
+      "cycle": 5,
+      "state": "SUPERPOSITION_HELD",
+      "step": "Collapse",
+      "timestamp": "2026-12-27T23:38:47.215679+00:00",
+      "winner": null
+    },
+    {
+      "confidence": null,
+      "cycle": 5,
+      "state": "SUPERPOSITION_HELD",
+      "step": "Collapse",
+      "timestamp": "2026-12-27T23:38:47.215679+00:00",
+      "winner": null
+    },
+    {
+      "confidence": null,
+      "cycle": 5,
+      "state": "SUPERPOSITION_HELD",
+      "step": "Collapse",
+      "timestamp": "2026-12-27T23:38:47.215679+00:00",
+      "winner": null
     }
   ],
   "thresholds": {
-    "collapse": 0.8300000000000001,
-    "search": 0.2699999999999999
+    "collapse": 0.8500000000000001,
+    "search": 0.24999999999999992
   }
 }
