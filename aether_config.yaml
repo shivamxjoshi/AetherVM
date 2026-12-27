@@ -1,0 +1,9 @@
+mcp_endpoint: "http://127.0.0.1:8000/mcp"
+heartbeat_interval_seconds: 15
+memory_limits:
+  l1_max_items: 20
+  l2_max_mb: 50
+  eviction_policy: "confidence_lru"
+self_improvement:
+  auto_tune_thresholds: true
+  min_collapse_confidence: 0.75
