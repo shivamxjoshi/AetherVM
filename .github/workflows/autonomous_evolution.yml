@@ -102,7 +102,38 @@ jobs:
         env:
           AETHERVM_MCP_ENDPOINT: http://127.0.0.1:8000/mcp
           inject_topic: ${{ inputs.inject_topic }}
-        run: python runtime/evolve_once.py
+        run: |
+          python runtime/evolve_once.py || {
+            cat "$RUNNER_TEMP/epistememcp.log"
+            exit 1
+          }
+          cat "$RUNNER_TEMP/epistememcp.log"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          state = json.loads(Path("web/live_state.json").read_text(encoding="utf-8"))
+          if not state["mcp_connected"]:
+              raise SystemExit(f"EpistemeMCP was not connected: {state['mcp_error']}")
+          trace = state["reasoning_traces"][-1]["trace"]
+          observe = next(
+              (step for step in trace if step.get("step") == "Observe"),
+              None,
+          )
+          expected = {"autotune_webllm", "episteme_os", "superpose"}
+          if (
+              observe is None
+              or observe.get("mode") != "live_5_repo_stack"
+              or set(observe.get("stack", {})) != expected
+              or not all(
+                  layer.get("adapter_connected")
+                  and layer.get("mode") == "live_5_repo_stack"
+                  for layer in observe["stack"].values()
+              )
+          ):
+              raise SystemExit("Investigation trace did not use all live sibling repositories")
+          print("Verified live_5_repo_stack across all three sibling layers.")
+          PY
 
       - name: Commit and push bounded organism state
         run: |
