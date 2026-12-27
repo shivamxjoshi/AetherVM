@@ -1,6 +1,6 @@
 {
   "curiosity_queue": [],
-  "cycle_count": 1,
+  "cycle_count": 2,
   "cycles": [
     {
       "accuracy": 0.5,
@@ -148,6 +148,155 @@
         "search": -0.02
       },
       "timestamp": "2026-12-27T16:47:21.166367+00:00",
+      "topic": "How does feedback improve a system?",
+      "uncertainty": 0.5
+    },
+    {
+      "accuracy": 0.5,
+      "answer": "",
+      "cycle_number": 2,
+      "evictions": 0,
+      "mode": "mcp",
+      "model": {
+        "cause": "Investigation requested: How does feedback improve a system?",
+        "confidence": 0.5,
+        "effect": "Investigation state: SUPERPOSITION_HELD.",
+        "mechanism": "How does feedback improve a system? is primarily explained by feedback.",
+        "source": "standalone"
+      },
+      "reasoning_trace": [
+        {
+          "hypotheses": [
+            "How does feedback improve a system? is primarily explained by feedback.",
+            "How does feedback improve a system? is primarily explained by external conditions.",
+            "How does feedback improve a system? results from multiple interacting mechanisms."
+          ],
+          "query": "How does feedback improve a system?",
+          "step": "Observe"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "standalone",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.5,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.5,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.5
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 0,
+          "step": "Reason"
+        },
+        {
+          "count": 0,
+          "iteration": 1,
+          "mode": "standalone",
+          "step": "Gather"
+        },
+        {
+          "checked": 0,
+          "iteration": 1,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "standalone",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.5,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.5,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.5
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 1,
+          "step": "Collapse"
+        },
+        {
+          "count": 0,
+          "iteration": 2,
+          "mode": "standalone",
+          "step": "Gather"
+        },
+        {
+          "checked": 0,
+          "iteration": 2,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "standalone",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.5,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.5,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.5
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 2,
+          "step": "Collapse"
+        },
+        {
+          "count": 0,
+          "iteration": 3,
+          "mode": "standalone",
+          "step": "Gather"
+        },
+        {
+          "checked": 0,
+          "iteration": 3,
+          "step": "Verify"
+        },
+        {
+          "evaluation": {
+            "confidence": null,
+            "hypotheses": [
+              "How does feedback improve a system? is primarily explained by feedback.",
+              "How does feedback improve a system? is primarily explained by external conditions.",
+              "How does feedback improve a system? results from multiple interacting mechanisms."
+            ],
+            "mode": "standalone",
+            "query": "How does feedback improve a system?",
+            "scores": {
+              "How does feedback improve a system? is primarily explained by external conditions.": 0.5,
+              "How does feedback improve a system? is primarily explained by feedback.": 0.5,
+              "How does feedback improve a system? results from multiple interacting mechanisms.": 0.5
+            },
+            "state": "SUPERPOSITION_HELD",
+            "winner": null
+          },
+          "iteration": 3,
+          "step": "Collapse"
+        }
+      ],
+      "threshold_delta": {
+        "collapse": 0.02,
+        "search": -0.02
+      },
+      "timestamp": "2026-12-27T16:50:11.734758+00:00",
       "topic": "How does feedback improve a system?",
       "uncertainty": 0.5
     }
