@@ -1,6 +1,6 @@
 {
   "curiosity_queue": [],
-  "cycle_count": 2,
+  "cycle_count": 3,
   "cycles": [
     {
       "accuracy": 0.5,
@@ -297,6 +297,28 @@
         "search": -0.02
       },
       "timestamp": "2026-12-27T16:50:11.734758+00:00",
+      "topic": "How does feedback improve a system?",
+      "uncertainty": 0.5
+    },
+    {
+      "accuracy": 0.35,
+      "answer": "EpistemeMCP is unavailable; a provisional local model was recorded.",
+      "cycle_number": 3,
+      "evictions": 0,
+      "mode": "standalone",
+      "model": {
+        "cause": "Investigation requested: How does feedback improve a system?",
+        "confidence": 0.35,
+        "effect": "A provisional model is stored for later refinement.",
+        "mechanism": "Standalone mode combines available memory with a provisional heuristic; it does not claim an external source.",
+        "source": "standalone_simulation"
+      },
+      "reasoning_trace": [],
+      "threshold_delta": {
+        "collapse": 0.02,
+        "search": -0.02
+      },
+      "timestamp": "2026-12-27T16:59:13.058717+00:00",
       "topic": "How does feedback improve a system?",
       "uncertainty": 0.5
     }
