@@ -152,6 +152,15 @@
         "search": 0.0
       },
       "timestamp": 1798766402.1697319
+    },
+    {
+      "accuracy": 0.5,
+      "detail": "How does feedback improve a system?",
+      "threshold_delta": {
+        "collapse": 0.0,
+        "search": 0.0
+      },
+      "timestamp": 1798806529.821728
     }
   ],
   "last_delta": {
